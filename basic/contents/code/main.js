@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Structure and window filter follow KWin's Scale effect.
+"use strict";
+
+const ignored = {
+    "ksmserver ksmserver": [],
+    "ksmserver-logout-greeter ksmserver-logout-greeter": [],
+    "ksplashqml ksplashqml": [],
+    "spectacle org.kde.spectacle": ["region-editor"],
+};
+
+function shouldSnap(window) {
+    // Plasma's panels and popups share one window class with its dialogs; only the dialogs have a title bar.
+    if (window.windowClass == "plasmashell plasmashell"
+            || window.windowClass == "plasmashell org.kde.plasmashell") {
+        return window.hasDecoration;
+    }
+    const tags = ignored[window.windowClass];
+    if (tags && (tags.length === 0 || tags.includes(window.tag))) {
+        return false;
+    }
+    if (window.hasDecoration) {
+        return true;
+    }
+    if (window.popupWindow || window.lockScreen || window.outline || !window.managed) {
+        return false;
+    }
+    return window.normalWindow || window.dialog;
+}
+
+class ThanosSnapEffect {
+    constructor() {
+        this.shader = effect.addFragmentShader(Effect.MapTexture, "snap.frag");
+        effects.windowClosed.connect(this.slotWindowClosed.bind(this));
+        effects.windowDataChanged.connect(this.slotWindowDataChanged.bind(this));
+    }
+
+    slotWindowClosed(window) {
+        if (effects.hasActiveFullScreenEffect || !window.visible || window.skipsCloseAnimation || !shouldSnap(window)) {
+            return;
+        }
+        // Makes the stock open/close effects cancel their own close animation.
+        if (effect.isGrabbed(window, Effect.WindowClosedGrabRole) || !effect.grab(window, Effect.WindowClosedGrabRole)) {
+            return;
+        }
+        // shortcut: one value for all windows, wrong while windows close on screens with different scales
+        effect.setUniform(this.shader, "scale", window.screen.devicePixelRatio);
+        window.snapAnimation = animate({
+            window: window,
+            curve: QEasingCurve.Linear,
+            duration: animationTime(1470),
+            animations: [{
+                type: Effect.Shader,
+                fragmentShader: this.shader,
+                from: 0,
+                to: 1
+            }]
+        });
+    }
+
+    slotWindowDataChanged(window, role) {
+        if (role == Effect.WindowClosedGrabRole && window.snapAnimation && effect.isGrabbed(window, role)) {
+            cancel(window.snapAnimation);
+            delete window.snapAnimation;
+        }
+    }
+}
+
+new ThanosSnapEffect();

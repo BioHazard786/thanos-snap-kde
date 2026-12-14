@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Category": "Appearance",
+        "Description": "Closed windows crumble into dust, like deleting a message in Telegram",
+        "EnabledByDefault": false,
+        "License": "GPL",
+        "Name": "Thanos Snap"
+    }
+}
