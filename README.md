@@ -14,26 +14,33 @@ There are two versions. Pick one; if both are on, only one of them animates each
 
 **Not sure? Take Basic.** Both are made for Plasma 6.8 on Wayland.
 
-Download both with:
+## Basic
+
+1. Open System Settings → Window Management → Desktop Effects.
+2. Click **Get New…**, search for **Thanos Snap** and install it.
+3. Tick **Thanos Snap (Basic)** in the list and click Apply.
+
+It is also [on the KDE Store](https://www.opendesktop.org/p/2384339/). To remove it, turn it off, then
+uninstall it from the same **Get New…** window.
+
+<details>
+<summary>Install from the terminal instead</summary>
 
     git clone https://github.com/BioHazard786/thanos-snap-kde
     cd thanos-snap-kde
-
-## Basic
-
-<!-- Once it is on the KDE Store, replace the command and the "turn on" line with:
-In System Settings → Window Management → Desktop Effects, click **Get New…**, search for
-**Thanos Snap**, install it, then tick it in the list. -->
-
     kpackagetool6 --type KWin/Effect --install basic
 
-Then turn on **Thanos Snap (Basic)** in System Settings → Window Management → Desktop Effects.
+Then turn it on in Desktop Effects, as in step 3.
 
 - Update: `git pull`, then `kpackagetool6 --type KWin/Effect --upgrade basic`, then log out and back in.
 - Remove: turn it off, then `kpackagetool6 --type KWin/Effect --remove thanossnap-basic`.
 
+</details>
+
 ## Advanced
 
+    git clone https://github.com/BioHazard786/thanos-snap-kde
+    cd thanos-snap-kde
     ./advanced/install.sh
 
 The script installs the build packages (your package manager asks first), builds the effect for your
