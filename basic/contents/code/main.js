@@ -33,6 +33,18 @@ class ThanosSnapEffect {
         this.shader = effect.addFragmentShader(Effect.MapTexture, "snap.frag");
         effects.windowClosed.connect(this.slotWindowClosed.bind(this));
         effects.windowDataChanged.connect(this.slotWindowDataChanged.bind(this));
+        effect.configChanged.connect(this.loadConfig.bind(this));
+        this.loadConfig();
+    }
+
+    loadConfig() {
+        this.customDuration = effect.readConfig("Duration", 0);
+    }
+
+    duration() {
+        const global = animationTime(1470);
+        // A custom duration ignores the global speed, but animations switched off stay off.
+        return this.customDuration && global > 1 ? this.customDuration : global;
     }
 
     slotWindowClosed(window) {
@@ -48,7 +60,7 @@ class ThanosSnapEffect {
         window.snapAnimation = animate({
             window: window,
             curve: QEasingCurve.Linear,
-            duration: animationTime(1470),
+            duration: this.duration(),
             animations: [{
                 type: Effect.Shader,
                 fragmentShader: this.shader,

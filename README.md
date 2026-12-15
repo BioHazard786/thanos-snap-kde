@@ -12,7 +12,7 @@ There are two versions. Pick one; if both are on, only one of them animates each
 | Installs in your home folder, nothing to compile | Compiled on your machine, needs `sudo` |
 | Keeps working after KWin updates | Has to be reinstalled after each new KWin version |
 
-**Not sure? Take Basic.** Both are made for Plasma 6.8 on Wayland.
+**Not sure? Take Basic.** Both are made for Plasma 6.8 on Wayland. Basic also works on 6.6 and 6.7; Advanced is built for the KWin you have installed.
 
 ## Basic
 
@@ -68,19 +68,28 @@ the transaction before accepting it**, because dnf may offer to downgrade KWin t
     cmake --build build --clean-first
     sudo cmake --install build
 
+## Speed
+
+By default the snap follows System Settings' global animation speed. To set its own length instead:
+
+- **Basic:** Desktop Effects, then the settings button next to **Thanos Snap (Basic)**, then **Duration**.
+- **Advanced** has no settings page. Run `kwriteconfig6 --file kwinrc --group Effect-thanossnap --key Duration 2000`, then `qdbus-qt6 org.kde.KWin /KWin reconfigure`.
+
+The value is in milliseconds (the default is 1470); 0 goes back to following the global speed.
+
 ## Development
 
     dev/test.sh          # tests both effects in a headless KWin, does not touch your desktop
     SCALE=1.3 SHOTS=/some/dir dev/test.sh
     dev/record.sh        # records the GIFs above again
-    tar -czf thanossnap-basic.tar.gz -C basic .   # the file to upload to the KDE Store
+    dev/package.sh       # builds dist/thanossnap-basic-<version>.tar.gz to upload to the KDE Store
 
 These need the Advanced build packages, `spectacle` and `qml-qt6`; recording also needs `ffmpeg`.
 
 Tuning: for Advanced, `s_duration`, `s_spread` and `s_maxParticles` are at the top of
 `advanced/thanossnap.cpp`.
 For Basic, the duration is in `basic/contents/code/main.js`, and `spread` and `cellSize` are in
-`basic/contents/shaders/snap.frag`. Both also follow System Settings' global animation speed.
+`basic/contents/shaders/snap.frag` (`dev/package.sh` regenerates `snap_core.frag` from it: the same file with `#version 140` on top, for Plasma 6.6).
 
 ## License
 

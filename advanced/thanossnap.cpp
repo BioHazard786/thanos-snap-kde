@@ -13,6 +13,9 @@
 #include "opengl/gltexture.h"
 #include "scene/windowitem.h"
 
+#include <KConfigGroup>
+#include <KSharedConfig>
+
 #include <algorithm>
 #include <cmath>
 
@@ -65,6 +68,7 @@ ThanosSnapEffect::ThanosSnapEffect()
         qWarning("thanossnap: failed to load shaders, windows will close without the effect");
         return;
     }
+    reconfigure(ReconfigureAll);
     connect(effects, &EffectsHandler::windowClosed, this, &ThanosSnapEffect::slotWindowClosed);
     connect(effects, &EffectsHandler::windowDataChanged, this, &ThanosSnapEffect::slotWindowDataChanged);
 }
@@ -72,6 +76,13 @@ ThanosSnapEffect::ThanosSnapEffect()
 ThanosSnapEffect::~ThanosSnapEffect()
 {
     effects->makeOpenGLContextCurrent();
+}
+
+void ThanosSnapEffect::reconfigure(ReconfigureFlags)
+{
+    auto config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
+    config->reparseConfiguration();
+    m_customDuration = config->group(QStringLiteral("Effect-thanossnap")).readEntry("Duration", 0);
 }
 
 void ThanosSnapEffect::slotWindowClosed(EffectWindow *w)
@@ -89,7 +100,9 @@ void ThanosSnapEffect::slotWindowClosed(EffectWindow *w)
     Animation &animation = m_animations[w];
     animation.deletedRef = EffectWindowDeletedRef(w);
     animation.itemEffect = ItemEffect(w->windowItem());
-    animation.timeLine.setDuration(animationTime(s_duration));
+    const std::chrono::milliseconds global(animationTime(s_duration));
+    // A custom duration ignores the global speed, but animations switched off stay off.
+    animation.timeLine.setDuration(m_customDuration > 0 && global > 1ms ? std::chrono::milliseconds(m_customDuration) : global);
     effects->addRepaintFull();
 }
 

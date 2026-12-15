@@ -1,14 +1,21 @@
 {
     "KPackageStructure": "KWin/Effect",
     "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Mohd Zaid"
+            }
+        ],
         "Category": "Appearance",
         "Description": "Closed windows crumble into dust, like deleting a message in Telegram",
         "EnabledByDefault": false,
         "Id": "thanossnap-basic",
         "License": "GPL",
         "Name": "Thanos Snap (Basic)",
+        "Version": "1.1.0",
         "Website": "https://github.com/BioHazard786/thanos-snap-kde"
     },
+    "X-KDE-ConfigModule": "kcm_kwin4_genericscripted",
     "X-KDE-Ordering": 70,
     "X-Plasma-API": "javascript"
 }

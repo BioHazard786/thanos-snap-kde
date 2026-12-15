@@ -9,6 +9,9 @@ SIZE=1600x1000
 LIMIT=200
 source "$(dirname "$script")/headless.sh"
 
+# KWin 6.6 loads snap_core.frag, which needs its own #version line; 6.7 and later load snap.frag.
+cmp <(tail -n +2 basic/contents/shaders/snap_core.frag) basic/contents/shaders/snap.frag || fail "snap_core.frag must be snap.frag with #version 140 on top"
+
 cat > "$tmp/window.qml" <<'QML'
 import QtQuick
 import QtQuick.Window
@@ -54,6 +57,21 @@ for effect in thanossnap thanossnap-basic; do
     run "$effect" 3 window
     run "$effect" 1 maximized
     effects unloadEffect "$effect"
+done
+
+# A custom Duration ignores the 4x slowdown: 1 s instead of 5.9 s.
+for effect in thanossnap thanossnap-basic; do
+    kwriteconfig6 --file kwinrc --group "Effect-$effect" --key Duration 1000
+    load "$effect"
+    open_window "$tmp/window.qml"
+    sleep 2
+    kill "${windows[-1]}"
+    sleep 0.5
+    grep -qx "$effect" <<<"$(active)" || fail "effect did not start with a custom duration ($effect)"
+    sleep 2.5
+    grep -qx "$effect" <<<"$(active)" && fail "custom duration ignored ($effect)"
+    effects unloadEffect "$effect"
+    kwriteconfig6 --file kwinrc --group "Effect-$effect" --key Duration --delete
 done
 
 # With both turned on, only one may animate a window.

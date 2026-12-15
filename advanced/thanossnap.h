@@ -26,6 +26,7 @@ public:
 
     static bool supported();
 
+    void reconfigure(ReconfigureFlags flags) override;
     void prePaintScreen(ScreenPrePaintData &data) override;
     void prePaintWindow(RenderView *view, EffectWindow *w, WindowPrePaintData &data) override;
     bool drawWindow(const RenderTarget &renderTarget, const RenderViewport &viewport, EffectWindow *w, int mask, const Region &deviceRegion, WindowPaintData &data) override;
@@ -54,6 +55,7 @@ private:
 
     std::unique_ptr<GLShader> m_shader;
     std::map<EffectWindow *, Animation> m_animations;
+    int m_customDuration = 0; // ms, 0 = default
 };
 
 } // namespace KWin

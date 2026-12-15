@@ -21,7 +21,7 @@ find_package(epoxy REQUIRED)
 
 add_library(thanossnap MODULE thanossnap.cpp)
 qt_add_resources(thanossnap shaders PREFIX /thanossnap FILES snap.vert snap.frag)
-target_link_libraries(thanossnap PRIVATE KWin::kwin KF6::CoreAddons Qt6::Gui epoxy::epoxy)
+target_link_libraries(thanossnap PRIVATE KWin::kwin KF6::ConfigCore KF6::CoreAddons Qt6::Gui epoxy::epoxy)
 
 # Laid out like a Qt plugin dir so test.sh can point QT_PLUGIN_PATH at it.
 set_target_properties(thanossnap PROPERTIES

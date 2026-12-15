@@ -1,9 +1,16 @@
 {
     "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Mohd Zaid"
+            }
+        ],
         "Category": "Appearance",
         "Description": "Closed windows crumble into dust, like deleting a message in Telegram",
         "EnabledByDefault": false,
         "License": "GPL",
-        "Name": "Thanos Snap"
+        "Name": "Thanos Snap",
+        "Version": "1.1.0",
+        "Website": "https://github.com/BioHazard786/thanos-snap-kde"
     }
 }
