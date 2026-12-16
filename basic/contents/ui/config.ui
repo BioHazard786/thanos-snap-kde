@@ -29,6 +29,60 @@
      </property>
     </widget>
    </item>
+   <item row="1" column="0">
+    <widget class="QLabel" name="label_StartFrom">
+     <property name="text">
+      <string>Start from:</string>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="1">
+    <widget class="QComboBox" name="kcfg_StartFrom">
+     <property name="toolTip">
+      <string>The side the dust starts from. The close button is at the top right by default.</string>
+     </property>
+     <item>
+      <property name="text">
+       <string>Left</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Right</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Top</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Bottom</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Top left</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Top right</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Bottom left</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Bottom right</string>
+      </property>
+     </item>
+    </widget>
+   </item>
   </layout>
  </widget>
  <resources/>

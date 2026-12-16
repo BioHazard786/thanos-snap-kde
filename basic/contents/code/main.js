@@ -9,6 +9,10 @@ const ignored = {
     "spectacle org.kde.spectacle": ["region-editor"],
 };
 
+// StartFrom's choices in order (Left, Right, Top, Bottom, Top left, Top right, Bottom left, Bottom right)
+// as the shader's sweepX and sweepY.
+const sweeps = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+
 function shouldSnap(window) {
     // Plasma's panels and popups share one window class with its dialogs; only the dialogs have a title bar.
     if (window.windowClass == "plasmashell plasmashell"
@@ -39,6 +43,7 @@ class ThanosSnapEffect {
 
     loadConfig() {
         this.customDuration = effect.readConfig("Duration", 0);
+        this.sweep = sweeps[effect.readConfig("StartFrom", 0)] || sweeps[0];
     }
 
     duration() {
@@ -57,6 +62,8 @@ class ThanosSnapEffect {
         }
         // shortcut: one value for all windows, wrong while windows close on screens with different scales
         effect.setUniform(this.shader, "scale", window.screen.devicePixelRatio);
+        effect.setUniform(this.shader, "sweepX", this.sweep[0]);
+        effect.setUniform(this.shader, "sweepY", this.sweep[1]);
         window.snapAnimation = animate({
             window: window,
             curve: QEasingCurve.Linear,

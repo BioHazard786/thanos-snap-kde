@@ -6,6 +6,8 @@
 #include "effect/timeline.h"
 #include "scene/item.h"
 
+#include <QVector2D>
+
 #include <map>
 #include <memory>
 
@@ -56,6 +58,7 @@ private:
     std::unique_ptr<GLShader> m_shader;
     std::map<EffectWindow *, Animation> m_animations;
     int m_customDuration = 0; // ms, 0 = default
+    QVector2D m_sweep{-1, 0}; // the side the dust starts from, see snap.vert
 };
 
 } // namespace KWin

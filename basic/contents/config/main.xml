@@ -8,5 +8,8 @@
         <entry name="Duration" type="UInt">
             <default>0</default>
         </entry>
+        <entry name="StartFrom" type="Int">
+            <default>0</default>
+        </entry>
     </group>
 </kcfg>

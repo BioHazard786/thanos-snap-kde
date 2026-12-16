@@ -31,6 +31,7 @@ Window {
 }
 QML
 sed 's/visible: true;/visibility: Window.Maximized;/' "$tmp/window.qml" >"$tmp/maximized.qml"
+cp "$tmp/window.qml" "$tmp/closebutton.qml" # same window, its own screenshot names
 
 save() { [[ -z "${SHOTS:-}" ]] || shot "$SHOTS/$1.png"; }
 
@@ -73,6 +74,26 @@ for effect in thanossnap thanossnap-basic; do
     effects unloadEffect "$effect"
     kwriteconfig6 --file kwinrc --group "Effect-$effect" --key Duration --delete
 done
+
+# Starting from the top right corner.
+for effect in thanossnap thanossnap-basic; do
+    kwriteconfig6 --file kwinrc --group "Effect-$effect" --key StartFrom 5
+    load "$effect"
+    run "$effect" 1 window
+    effects unloadEffect "$effect"
+    kwriteconfig6 --file kwinrc --group "Effect-$effect" --key StartFrom --delete
+done
+
+# Advanced following the close button, moved to the left.
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XS
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight HIA
+kwriteconfig6 --file kwinrc --group Effect-thanossnap --key StartFrom 8
+load thanossnap
+run thanossnap 1 closebutton
+effects unloadEffect thanossnap
+kwriteconfig6 --file kwinrc --group Effect-thanossnap --key StartFrom --delete
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft --delete
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight --delete
 
 # With both turned on, only one may animate a window.
 load thanossnap

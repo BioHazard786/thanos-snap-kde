@@ -31,6 +31,10 @@ static constexpr float s_shaderDuration = 1.7;
 static constexpr float s_spread = 2.0;
 static constexpr double s_maxParticles = 250'000;
 static constexpr double s_minParticleSize = 2.0; // device pixels
+// StartFrom's choices in order: Left, Right, Top, Bottom, Top left, Top right, Bottom left, Bottom right.
+// 8 is the close button's corner, top left or top right.
+static const QVector2D s_sweeps[] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
+static constexpr int s_closeButton = 8;
 
 static bool shouldSnap(EffectWindow *w)
 {
@@ -82,7 +86,16 @@ void ThanosSnapEffect::reconfigure(ReconfigureFlags)
 {
     auto config = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
     config->reparseConfiguration();
-    m_customDuration = config->group(QStringLiteral("Effect-thanossnap")).readEntry("Duration", 0);
+    const KConfigGroup group = config->group(QStringLiteral("Effect-thanossnap"));
+    m_customDuration = group.readEntry("Duration", 0);
+    const int startFrom = group.readEntry("StartFrom", 0);
+    if (startFrom == s_closeButton) {
+        // The title bar's button layout; X is the close button, the default layout has it on the right.
+        const bool left = config->group(QStringLiteral("org.kde.kdecoration2")).readEntry("ButtonsOnLeft", QStringLiteral("MS")).contains(QLatin1Char('X'));
+        m_sweep = s_sweeps[left ? 4 : 5];
+    } else {
+        m_sweep = s_sweeps[startFrom >= 0 && startFrom < int(std::size(s_sweeps)) ? startFrom : 0];
+    }
 }
 
 void ThanosSnapEffect::slotWindowClosed(EffectWindow *w)
@@ -202,6 +215,7 @@ bool ThanosSnapEffect::drawWindow(const RenderTarget &renderTarget, const Render
     m_shader->setUniform("columns", columns);
     m_shader->setUniform("time", float(animation.timeLine.value()) * s_shaderDuration);
     m_shader->setUniform("spread", s_spread);
+    m_shader->setUniform("sweep", m_sweep);
     m_shader->setUniform("opacity", float(data.opacity()));
     m_shader->setColorspaceUniforms(ColorDescription::sRGB, renderTarget.colorDescription(), RenderingIntent::Perceptual);
 

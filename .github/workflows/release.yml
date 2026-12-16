@@ -1,0 +1,36 @@
+name: Release
+
+# Push a tag like v1.2.0 to publish a GitHub release with the Basic tarball.
+# The tag's message becomes the release notes.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # checkout turns an annotated tag into a lightweight one; fetch it back for its message.
+      - run: git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+
+      - name: Check the tag matches basic/metadata.json
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("basic/metadata.json"))["KPlugin"]["Version"])')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag is $GITHUB_REF_NAME but basic/metadata.json says $version"
+            exit 1
+          fi
+
+      - run: dev/package.sh
+
+      - name: Fail if snap_core.frag was out of date
+        run: git diff --exit-code -- basic/contents/shaders/snap_core.frag
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz --verify-tag --title "$GITHUB_REF_NAME" --notes-from-tag

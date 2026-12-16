@@ -77,6 +77,13 @@ By default the snap follows System Settings' global animation speed. To set its 
 
 The value is in milliseconds (the default is 1470); 0 goes back to following the global speed.
 
+The dust starts from the left side by default. To start it elsewhere, for example from the close button's corner:
+
+- **Basic:** the same settings page, **Start from**.
+- **Advanced:** `kwriteconfig6 --file kwinrc --group Effect-thanossnap --key StartFrom 5`, then `qdbus-qt6 org.kde.KWin /KWin reconfigure`.
+  The values are 0 left, 1 right, 2 top, 3 bottom, 4 top left, 5 top right, 6 bottom left, 7 bottom right,
+  and 8 the close button's corner, which follows the title bar button layout in System Settings.
+
 ## Development
 
     dev/test.sh          # tests both effects in a headless KWin, does not touch your desktop
@@ -85,6 +92,10 @@ The value is in milliseconds (the default is 1470); 0 goes back to following the
     dev/package.sh       # builds dist/thanossnap-basic-<version>.tar.gz to upload to the KDE Store
 
 These need the Advanced build packages, `spectacle` and `qml-qt6`; recording also needs `ffmpeg`.
+
+To release: set `Version` in `basic/metadata.json` and `advanced/metadata.json`, commit, then
+`git tag -a v<version> -m "<release notes>"` and `git push origin v<version>`. GitHub Actions builds
+the tarball and publishes the release with the tag message as notes. The KDE Store upload stays manual.
 
 Tuning: for Advanced, `s_duration`, `s_spread` and `s_maxParticles` are at the top of
 `advanced/thanossnap.cpp`.

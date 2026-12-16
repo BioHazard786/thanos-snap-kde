@@ -9,6 +9,7 @@ uniform float cellSize; // particle size, logical px
 uniform int columns;
 uniform float time; // 0 .. 1.7
 uniform float spread;
+uniform vec2 sweep; // the side the dust starts from: -1 left or top, 1 right or bottom, 0 neither
 
 out vec2 texcoord0;
 out float alpha;
@@ -26,6 +27,12 @@ float ramp(float r)
     return r <= 0.0 ? 0.0 : r < 0.2 ? r * r / 0.4 : r - 0.1;
 }
 
+// Where uv (0 .. 1, y down) is in the sweep: 0 starts first, 1 last.
+float sweepPosition(vec2 uv)
+{
+    return dot(abs(sweep) * 0.5 - sweep * (uv - 0.5), vec2(1.0)) / dot(abs(sweep), vec2(1.0));
+}
+
 void main()
 {
     const vec2 corners[6] = vec2[6](vec2(0.0, 0.0), vec2(1.0, 0.0), vec2(0.0, 1.0),
@@ -34,8 +41,8 @@ void main()
     vec2 cell = vec2(particle % columns, particle / columns);
     vec2 point = min((cell + corners[gl_VertexID % 6]) * cellSize, rectSize);
 
-    // How long this particle has been moving: the left side starts first.
-    float start = 0.1 - 0.6 * cell.x * cellSize / rectSize.x;
+    // How long this particle has been moving.
+    float start = 0.1 - 0.6 * sweepPosition(cell * cellSize / rectSize);
     float tau = ramp(start + time) - ramp(start);
 
     uint seed = uint(particle) * 3u;
